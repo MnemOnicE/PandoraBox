@@ -521,3 +521,17 @@ def test_execute_failure_without_retry(graph_executor, caplog):
     # If retry_on_fail is False, it just sets current_node_id = repair_node and continues.
     assert graph_executor._dispatch_action.call_count == 2
     assert "Triggering Self-Correction Loop..." not in caplog.text
+
+def test_dispatch_action_terminate(graph_executor):
+    """Test that 'terminate' action returns status 'success'."""
+    node = {"action": "terminate"}
+    context = {}
+    result = graph_executor._dispatch_action(node, context)
+    assert result == {"status": "success"}
+
+def test_dispatch_action_unknown_action_fallback(graph_executor):
+    """Test that any unknown action falls back to returning status 'success'."""
+    node = {"action": "some_unknown_action"}
+    context = {}
+    result = graph_executor._dispatch_action(node, context)
+    assert result == {"status": "success"}
