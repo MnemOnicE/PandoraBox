@@ -19,7 +19,7 @@ const path = require('path');
 
 // Constants
 // Matches Mermaid arrow patterns: A --> B, A -- Label --> B, A -.-> B, A ==F==> G
-const MERMAID_EDGE_RE = /\s*[-=.]{1,4}(?:(?:\|.+?\|)|(?:[^>]+?))?[-=.]{0,3}[>]\s*/;
+const MERMAID_EDGE_RE = /\s*[-=.]{1,4}(?:(?:\|.+?\|)|(?:[^>]+?))?[-=.]{0,3}[>](?:\|.+?\|)?\s*/;
 
 // Configuration
 const CONFIG_FILE = path.join(__dirname, '../.mermaid-sonar.json');

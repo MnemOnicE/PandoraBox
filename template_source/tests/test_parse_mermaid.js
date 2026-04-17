@@ -191,6 +191,37 @@ runTest('Test 8: Node Definitions in Subgraph', () => {
     assert.strictEqual(res2.nodeSubgraphs.get('A'), 'Two', 'Should update on redefinition');
 });
 
+// Test 9: Pipe Label Syntax
+runTest('Test 9: Pipe Label Syntax', () => {
+    const content = `
+    A -->|label| B
+    C & D ==|strong|==> E
+    F -.->|dotted| G & H
+    `;
+    const { nodes, edges } = parseMermaid(content);
+
+    assertSetEqual(nodes, ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']);
+    assertEdgesEqual(edges, [
+        { from: 'A', to: 'B' },
+        { from: 'C', to: 'E' }, { from: 'D', to: 'E' },
+        { from: 'F', to: 'G' }, { from: 'F', to: 'H' }
+    ]);
+});
+
+// Test 10: Chained Edges with Pipe Labels
+runTest('Test 10: Chained Edges with Pipe Labels', () => {
+    const content = `
+    A -->|L1| B -->|L2| C
+    `;
+    const { nodes, edges } = parseMermaid(content);
+
+    assertSetEqual(nodes, ['A', 'B', 'C']);
+    assertEdgesEqual(edges, [
+        { from: 'A', to: 'B' },
+        { from: 'B', to: 'C' }
+    ]);
+});
+
 if (testsFailed) {
     console.error('\n❌ Some tests failed!');
     process.exit(1);
