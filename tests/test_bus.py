@@ -248,22 +248,10 @@ def test_execute_on_success_fallback(nexus_bus, tool_registry, caplog):
 
 def test_nexus_bus_init_missing_schema():
     """Test that NexusBus raises FileNotFoundError when the schema file is missing."""
-    # Reset class-level cache to ensure the initialization logic is triggered
-    # Store original values to restore them after the test
-    orig_validator = NexusBus._validator
-    orig_schema = NexusBus._schema
-
-    NexusBus._validator = None
-    NexusBus._schema = None
-
-    try:
-        # Patch Path.exists specifically for the schema path check in src.core.bus
-        with patch("src.core.bus.Path.exists") as mock_exists:
-            mock_exists.return_value = False
-            with pytest.raises(FileNotFoundError) as excinfo:
-                NexusBus()
-            assert "Schema file not found at" in str(excinfo.value)
-    finally:
-        # Restore class-level cache
-        NexusBus._validator = orig_validator
-        NexusBus._schema = orig_schema
+    # Use patch.object to safely reset and restore class-level cache
+    with patch.object(NexusBus, "_validator", None), \
+         patch.object(NexusBus, "_schema", None), \
+         patch("src.core.bus.Path.exists", return_value=False):
+        with pytest.raises(FileNotFoundError) as excinfo:
+            NexusBus()
+        assert "Schema file not found at" in str(excinfo.value)
