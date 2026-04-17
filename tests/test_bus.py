@@ -16,7 +16,7 @@
 
 import pytest
 import jsonschema
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 from src.core.bus import NexusBus
 
 # Determine if jsonschema is a mock (occurs in environments without the library)
@@ -245,3 +245,25 @@ def test_execute_on_success_fallback(nexus_bus, tool_registry, caplog):
         nexus_bus.execute(graph, registry=tool_registry)
 
     assert "[EXECUTING] Node end: terminate" in caplog.text
+
+def test_nexus_bus_init_missing_schema():
+    """Test that NexusBus raises FileNotFoundError when the schema file is missing."""
+    # Reset class-level cache to ensure the initialization logic is triggered
+    # Store original values to restore them after the test
+    orig_validator = NexusBus._validator
+    orig_schema = NexusBus._schema
+
+    NexusBus._validator = None
+    NexusBus._schema = None
+
+    try:
+        # Patch Path.exists specifically for the schema path check in src.core.bus
+        with patch("src.core.bus.Path.exists") as mock_exists:
+            mock_exists.return_value = False
+            with pytest.raises(FileNotFoundError) as excinfo:
+                NexusBus()
+            assert "Schema file not found at" in str(excinfo.value)
+    finally:
+        # Restore class-level cache
+        NexusBus._validator = orig_validator
+        NexusBus._schema = orig_schema
