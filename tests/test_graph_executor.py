@@ -115,6 +115,23 @@ def test_dispatch_action_shizuku_injection_no_side_effect(graph_executor):
     # Verify that the original node was NOT modified
     assert "use_root" not in node["params"]["args"]
 
+def test_dispatch_action_missing_tool_name(graph_executor, caplog):
+    """Test that _dispatch_action returns an error when 'tool' is missing in params."""
+    node = {
+        "action": "run_tool",
+        "params": {
+            # "tool": is missing
+            "args": {"arg1": "val1"}
+        }
+    }
+    context = {}
+
+    with caplog.at_level("ERROR"):
+        result = graph_executor._dispatch_action(node, context)
+
+    assert result == {"status": "error", "message": "Missing tool name for run_tool action"}
+    assert "Missing 'tool' in 'params' for 'run_tool' action." in caplog.text
+
 
 def test_execute_exception_handling(graph_executor, caplog):
     """Test that exceptions during node execution are caught and logged critically."""
