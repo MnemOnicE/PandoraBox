@@ -37,6 +37,26 @@ class GraphExecutor:
         self.registry = registry if registry is not None else ToolRegistry()
         self.logger = logging.getLogger(__name__)
 
+    @staticmethod
+    def _contains_security_scan(obj):
+        """Recursively search for 'security_scan' in the graph structure."""
+        if isinstance(obj, str):
+            return "security_scan" in obj
+        if isinstance(obj, dict):
+            # Check keys and values
+            for k, v in obj.items():
+                if "security_scan" in str(k):
+                    return True
+                if GraphExecutor._contains_security_scan(v):
+                    return True
+            return False
+        if isinstance(obj, (list, tuple, set)):
+            for item in obj:
+                if GraphExecutor._contains_security_scan(item):
+                    return True
+            return False
+        return False
+
     def validate_integrity(self, graph: dict):
         """
         Zero-Trust Check: Does the intent_glyph match the graph actions?
@@ -45,7 +65,7 @@ class GraphExecutor:
         glyph = str(graph.get("intent_glyph") or "")
         self.logger.info(f"Validating graph against intent: {glyph}")
         # Enforcement of the "Shield" protocol (Source [2])
-        if "🛡️" in glyph and "security_scan" not in str(graph):
+        if "🛡️" in glyph and not self._contains_security_scan(graph):
             raise SecurityError("Graph deviates from Sentinel Intent! Halting.")
 
     def execute(self, graph: dict):
