@@ -521,3 +521,20 @@ def test_execute_failure_without_retry(graph_executor, caplog):
     # If retry_on_fail is False, it just sets current_node_id = repair_node and continues.
     assert graph_executor._dispatch_action.call_count == 2
     assert "Triggering Self-Correction Loop..." not in caplog.text
+
+def test_dispatch_action_missing_tool_name(graph_executor, caplog):
+    """Test that _dispatch_action returns an error when 'tool' is missing for 'run_tool' action."""
+    node = {
+        "action": "run_tool",
+        "params": {
+            "args": {"arg1": "val1"}
+        }
+    }
+    context = {}
+
+    with caplog.at_level("ERROR"):
+        result = graph_executor._dispatch_action(node, context)
+
+    assert result["status"] == "error"
+    assert result["message"] == "Missing tool name for run_tool action"
+    assert "Missing 'tool' in 'params' for 'run_tool' action." in caplog.text
